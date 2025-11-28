@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>AVP Dashboard - ARC Analytics</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f8f9fc;
+            color: #1a202c;
+        }
+
+        .header {
+            background: white;
+            padding: 20px 40px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .logout-btn {
+            background: #fc5c65;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .container {
+            padding: 30px 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .alert-info {
+            background: #bee3f8;
+            border-left: 4px solid #3182ce;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            color: #2c5282;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .kpi-card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            border-left: 4px solid #f6ad55;
+        }
+
+        .kpi-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #718096;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .kpi-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #2d3748;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <div>
+            <h1>AVP Dashboard</h1>
+            <p style="color: #718096; font-size: 14px;">Welcome, Anita Verma</p>
+        </div>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+    <div class="container">
+        <div class="alert-info">🔒 <strong>Team View:</strong> You are viewing your team's retail collection data only.
+        </div>
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">Team Collection</div>
+                <div class="kpi-value" id="totalCollection">₹0</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Team Cases</div>
+                <div class="kpi-value" id="totalCases">0</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Realized</div>
+                <div class="kpi-value" id="realizedCases">0</div>
+            </div>
+        </div>
+    </div>
+    <script>
+        async function loadDashboard() {
+            const token = localStorage.getItem('jwt_token');
+            if (!token) window.location.href = 'login.html';
+            try {
+                const res = await fetch('http://localhost:3000/api/dashboard/kpis', { headers: { 'Authorization': `Bearer ${token}` } });
+                const data = await res.json();
+                const kpis = data.kpis;
+                document.getElementById('totalCollection').textContent = '₹' + (kpis.total_collection || 0).toLocaleString('en-IN');
+                document.getElementById('totalCases').textContent = (kpis.total_cases || 0).toLocaleString();
+                document.getElementById('realizedCases').textContent = (kpis.realized_cases || 0).toLocaleString();
+            } catch (error) { console.error(error); }
+        }
+        function logout() { localStorage.clear(); window.location.href = 'login.html'; }
+        loadDashboard();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,40 @@
+services:
+  app:
+    build:
+      context: .
+    ports:
+      - "3000:3000"
+    environment:
+      DB_HOST: db
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_NAME: arc_analytics
+      DB_PORT: 3306
+      JWT_SECRET: your_super_secret_key_change_this_in_production
+      JWT_EXPIRY: 8h
+      API_PORT: 3000
+      NODE_ENV: production
+    depends_on:
+      db:
+        condition: service_started
+    networks:
+      - arc-network
+
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: arc_analytics
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./database_setup.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - arc-network
+
+volumes:
+  db_data:
+
+networks:
+  arc-network:

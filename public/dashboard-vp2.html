@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VP Retail Dashboard - ARC Analytics</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f8f9fc;
+            color: #1a202c;
+        }
+
+        .header {
+            background: white;
+            padding: 20px 40px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1a202c;
+        }
+
+        .header-subtitle {
+            color: #718096;
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .logout-btn {
+            background: #fc5c65;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .logout-btn:hover {
+            background: #eb3b5a;
+            transform: translateY(-1px);
+        }
+
+        .container {
+            padding: 30px 40px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .alert-info {
+            background: #bee3f8;
+            border-left: 4px solid #3182ce;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            color: #2c5282;
+            font-size: 14px;
+        }
+
+        .kpi-section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .kpi-card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            border-left: 4px solid #48bb78;
+            transition: all 0.2s;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        }
+
+        .kpi-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #718096;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .kpi-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+
+        .kpi-change {
+            font-size: 13px;
+            color: #48bb78;
+            font-weight: 600;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+
+        .chart-card h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 20px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        .table-card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #718096;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        td {
+            padding: 12px;
+            font-size: 14px;
+            color: #2d3748;
+            border-bottom: 1px solid #f7fafc;
+        }
+
+        tr:hover {
+            background: #f7fafc;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .badge-warning {
+            background: #feebc8;
+            color: #7c2d12;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #718096;
+        }
+
+        .spinner {
+            border: 3px solid #e2e8f0;
+            border-top: 3px solid #48bb78;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <div>
+            <h1>VP Retail Dashboard</h1>
+            <p class="header-subtitle">Welcome back, <span id="userName">Vikram Singh</span></p>
+        </div>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+
+    <div class="container">
+        <div class="alert-info">
+            🔒 <strong>Filtered View:</strong> You are viewing RETAIL COLLECTION data only. Legal collections are not
+            visible in this dashboard.
+        </div>
+
+        <div id="loadingState" class="loading">
+            <div class="spinner"></div>
+            <p>Loading retail collections data...</p>
+        </div>
+
+        <div id="dashboardContent" style="display: none;">
+            <!-- Main KPIs -->
+            <div class="kpi-section">
+                <h2 class="section-title">📊 Retail Collection KPIs</h2>
+                <div class="kpi-grid">
+                    <div class="kpi-card" style="border-left-color: #48bb78;">
+                        <div class="kpi-label">Total Retail Collection</div>
+                        <div class="kpi-value" id="totalCollection">₹0</div>
+                        <div class="kpi-change">Retail only</div>
+                    </div>
+                    <div class="kpi-card" style="border-left-color: #667eea;">
+                        <div class="kpi-label">Total Cases</div>
+                        <div class="kpi-value" id="totalCases">0</div>
+                        <div class="kpi-change">All retail cases</div>
+                    </div>
+                    <div class="kpi-card" style="border-left-color: #f6ad55;">
+                        <div class="kpi-label">Realized Cases</div>
+                        <div class="kpi-value" id="realizedCases">0</div>
+                        <div class="kpi-change" id="realizationRate">0%</div>
+                    </div>
+                    <div class="kpi-card" style="border-left-color: #26de81;">
+                        <div class="kpi-label">Average Collection</div>
+                        <div class="kpi-value" id="avgCollection">₹0</div>
+                        <div class="kpi-change">Per case</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="kpi-section">
+                <h2 class="section-title">📈 Retail Analytics</h2>
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3>Daily Retail Collections</h3>
+                        <div class="chart-container">
+                            <canvas id="dailyChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Payment Methods (Retail)</h3>
+                        <div class="chart-container">
+                            <canvas id="paymentChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tables Section -->
+            <div class="kpi-section">
+                <h2 class="section-title">🏢 Top Retail Agencies</h2>
+                <div class="table-card">
+                    <table id="agenciesTable">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Agency Name</th>
+                                <th>Collection</th>
+                                <th>Cases</th>
+                                <th>Success Rate</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3000/api';
+
+        async function loadDashboard() {
+            const token = localStorage.getItem('jwt_token');
+            if (!token) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            try {
+                const kpiResponse = await fetch(`${API_BASE}/dashboard/kpis`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const kpiData = await kpiResponse.json();
+
+                const dailyResponse = await fetch(`${API_BASE}/dashboard/daily-collections`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const dailyData = await dailyResponse.json();
+
+                updateKPIs(kpiData);
+                createDailyChart(dailyData.daily_data);
+                createPaymentChart(kpiData.payment_modes);
+                updateAgenciesTable(kpiData.top_agencies);
+
+                document.getElementById('loadingState').style.display = 'none';
+                document.getElementById('dashboardContent').style.display = 'block';
+
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+                document.getElementById('loadingState').innerHTML = '<p style="color: #fc5c65;">Error loading dashboard data</p>';
+            }
+        }
+
+        function updateKPIs(data) {
+            const kpis = data.kpis;
+            document.getElementById('totalCollection').textContent = '₹' + (kpis.total_collection || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+            document.getElementById('totalCases').textContent = (kpis.total_cases || 0).toLocaleString();
+            document.getElementById('realizedCases').textContent = (kpis.realized_cases || 0).toLocaleString();
+            document.getElementById('avgCollection').textContent = '₹' + (kpis.avg_collection || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+            document.getElementById('realizationRate').textContent = kpis.realization_rate + '% realized';
+        }
+
+        function createDailyChart(data) {
+            const ctx = document.getElementById('dailyChart').getContext('2d');
+            const dates = data.map(d => d.date).reverse().slice(0, 15);
+            const collections = data.map(d => d.collection || 0).reverse().slice(0, 15);
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: dates,
+                    datasets: [{
+                        label: 'Daily Collection',
+                        data: collections,
+                        backgroundColor: '#48bb78',
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+        }
+
+        function createPaymentChart(data) {
+            const ctx = document.getElementById('paymentChart').getContext('2d');
+            const labels = data.map(d => d.mode_of_payment || 'Unknown');
+            const values = data.map(d => d.collection || 0);
+
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: values,
+                        backgroundColor: ['#48bb78', '#667eea', '#f6ad55', '#fc5c65', '#26de81']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+        }
+
+        function updateAgenciesTable(agencies) {
+            const tbody = document.querySelector('#agenciesTable tbody');
+            tbody.innerHTML = '';
+
+            agencies.slice(0, 10).forEach((agency, index) => {
+                const successRate = agency.cases > 0 ? ((agency.realized_cases / agency.cases) * 100).toFixed(1) : 0;
+                const row = `
+          <tr>
+            <td><strong>${index + 1}</strong></td>
+            <td><strong>${agency.agency_name || 'Unknown'}</strong></td>
+            <td>₹${(agency.collection || 0).toLocaleString('en-IN')}</td>
+            <td>${(agency.cases || 0).toLocaleString()}</td>
+            <td><span class="badge ${successRate >= 70 ? 'badge-success' : 'badge-warning'}">${successRate}%</span></td>
+          </tr>
+        `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        function logout() {
+            localStorage.removeItem('jwt_token');
+            localStorage.removeItem('user');
+            window.location.href = 'login.html';
+        }
+
+        loadDashboard();
+    </script>
+</body>
+
+</html>

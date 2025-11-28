@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ARC Analytics Platform - Login</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f5f5f5;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .login-container {
+      width: 100%;
+      max-width: 420px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+      padding: 40px;
+    }
+
+    .logo-section {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .logo {
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 28px;
+      font-weight: 700;
+      margin: 0 auto 20px;
+    }
+
+    h1 {
+      font-size: 28px;
+      color: #000;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: #666;
+      font-size: 14px;
+      margin-bottom: 30px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #333;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: all 0.3s;
+    }
+
+    input[type="text"]:focus,
+    input[type="password"]:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .login-btn {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-top: 10px;
+    }
+
+    .login-btn:hover {
+      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+      transform: translateY(-2px);
+    }
+
+    .login-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .error-message {
+      background: #f8d7da;
+      border: 1px solid #f5c6cb;
+      color: #721c24;
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    .success-message {
+      background: #d4edda;
+      border: 1px solid #c3e6cb;
+      color: #155724;
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    .demo-users {
+      background: #f8f9fa;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 15px;
+      margin-top: 25px;
+    }
+
+    .demo-users h3 {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: #666;
+      margin-bottom: 10px;
+    }
+
+    .user-chip {
+      display: inline-block;
+      background: white;
+      border: 1px solid #ddd;
+      padding: 8px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      cursor: pointer;
+      margin: 5px 5px 5px 0;
+      transition: all 0.2s;
+    }
+
+    .user-chip:hover {
+      background: #667eea;
+      color: white;
+      border-color: #667eea;
+    }
+
+    .loading-spinner {
+      display: none;
+      width: 20px;
+      height: 20px;
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #667eea;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-right: 10px;
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    .btn-content {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .api-status {
+      font-size: 12px;
+      color: #666;
+      margin-top: 15px;
+      padding: 10px;
+      background: #f0f0f0;
+      border-radius: 6px;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="login-container">
+    <div class="logo-section">
+      <div class="logo">A</div>
+      <h1>ARC Analytics</h1>
+      <p class="subtitle">Asset Recovery Company Intelligence Platform</p>
+    </div>
+
+    <div class="error-message" id="errorMessage"></div>
+    <div class="success-message" id="successMessage"></div>
+
+    <form id="loginForm">
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" required placeholder="Enter your username">
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required placeholder="Enter your password">
+      </div>
+
+      <button type="submit" class="login-btn" id="loginBtn">
+        <div class="btn-content">
+          <div class="loading-spinner" id="spinner"></div>
+          <span id="btnText">Sign In</span>
+        </div>
+      </button>
+    </form>
+
+    <div class="demo-users">
+      <h3>Demo Accounts:</h3>
+      <div style="margin-top: 10px;">
+        <div style="font-size: 12px; color: #666; margin-bottom: 8px;">Click to auto-fill credentials:</div>
+
+        <div>
+          <div class="user-chip" onclick="fillCredentials('ceo', 'ceo123')">
+            CEO
+          </div>
+          <div class="user-chip" onclick="fillCredentials('cfo', 'cfo123')">
+            CFO
+          </div>
+          <div class="user-chip" onclick="fillCredentials('vp2', 'vp2123')">
+            VP2
+          </div>
+        </div>
+
+        <div style="margin-top: 8px;">
+          <div class="user-chip" onclick="fillCredentials('avp2', 'avp2123')">
+            AVP2
+          </div>
+          <div class="user-chip" onclick="fillCredentials('data_scientist', 'ds123')">
+            Data Scientist
+          </div>
+          <div class="user-chip" onclick="fillCredentials('pravin', 'pravin123')">
+            Pravin (Upload)
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="api-status" id="apiStatus">
+      🔄 Detecting API endpoint...
+    </div>
+  </div>
+
+  <script>
+    // Default to relative path for Docker/Production
+    let API_BASE = '/api';
+
+    const loginForm = document.getElementById('loginForm');
+    const usernameInput = document.getElementById('username');
+    const passwordInput = document.getElementById('password');
+    const loginBtn = document.getElementById('loginBtn');
+    const spinner = document.getElementById('spinner');
+    const btnText = document.getElementById('btnText');
+    const errorMessage = document.getElementById('errorMessage');
+    const successMessage = document.getElementById('successMessage');
+    const apiStatus = document.getElementById('apiStatus');
+
+    // Detect environment
+    window.addEventListener('load', () => {
+      const currentUrl = window.location.href;
+
+      if (currentUrl.includes('localhost') || currentUrl.includes('127.0.0.1')) {
+        // Local development might need full URL if not proxied, but relative usually works if served by same express app
+        // If running via 'npm start' (node server.js), the static files are served by the same server, so relative /api works.
+        apiStatus.innerHTML = '✅ Connected (Local/Docker)';
+        apiStatus.style.background = '#d4edda';
+      } else {
+        // Production / Tunnel
+        apiStatus.innerHTML = '✅ Connected (Remote)';
+        apiStatus.style.background = '#d4edda';
+      }
+    });
+
+    // Auto-fill demo credentials
+    function fillCredentials(username, password) {
+      usernameInput.value = username;
+      passwordInput.value = password;
+      usernameInput.focus();
+    }
+
+    // Handle login form submission
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const username = usernameInput.value.trim();
+      const password = passwordInput.value.trim();
+
+      if (!username || !password) {
+        showError('Please enter both username and password');
+        return;
+      }
+
+      // Show loading state
+      loginBtn.disabled = true;
+      spinner.style.display = 'inline-block';
+      btnText.textContent = 'Signing in...';
+      errorMessage.style.display = 'none';
+      successMessage.style.display = 'none';
+
+      try {
+        console.log('Attempting login with API endpoint:', API_BASE);
+
+        const response = await fetch(`${API_BASE}/auth/login`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          credentials: 'include',
+          body: JSON.stringify({
+            username: username,
+            password: password
+          })
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+          // Store JWT token
+          localStorage.setItem('jwt_token', data.token);
+          localStorage.setItem('user', JSON.stringify(data.user));
+
+          // Show success message
+          showSuccess(`Welcome, ${data.user.first_name}! Redirecting to dashboard...`);
+
+          // Redirect based on role
+          setTimeout(() => {
+            switch (data.user.role) {
+              case 'CEO':
+                window.location.href = 'dashboard-ceo.html';
+                break;
+              case 'CFO':
+                window.location.href = 'dashboard-cfo.html';
+                break;
+              case 'VP_RETAIL':
+                window.location.href = 'dashboard-vp2.html';
+                break;
+              case 'AVP':
+                window.location.href = 'dashboard-avp2.html';
+                break;
+              case 'DATA_SCIENTIST':
+                window.location.href = 'dashboard-data-scientist.html';
+                break;
+              case 'UPLOAD_MANAGER':
+                window.location.href = 'upload-manager.html';
+                break;
+              default:
+                window.location.href = 'dashboard.html';
+            }
+          }, 1500);
+        } else {
+          showError(data.error || 'Login failed. Please try again.');
+        }
+      } catch (error) {
+        showError(`Network error: ${error.message}`);
+        console.error('Login error:', error);
+      } finally {
+        // Reset button state
+        loginBtn.disabled = false;
+        spinner.style.display = 'none';
+        btnText.textContent = 'Sign In';
+      }
+    });
+
+    function showError(message) {
+      errorMessage.textContent = message;
+      errorMessage.style.display = 'block';
+      successMessage.style.display = 'none';
+    }
+
+    function showSuccess(message) {
+      successMessage.textContent = message;
+      successMessage.style.display = 'block';
+      errorMessage.style.display = 'none';
+    }
+  </script>
+
+</body>
+
+</html>

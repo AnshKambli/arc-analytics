@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Upload Manager - ARC Analytics</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            background: #f4f7fe;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 800px;
+            margin: 0 auto;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .upload-area {
+            border: 2px dashed #ccc;
+            padding: 40px;
+            text-align: center;
+            margin: 20px 0;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .upload-area:hover {
+            border-color: #667eea;
+            background: #f8f9fa;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        #status {
+            margin-top: 20px;
+        }
+
+        .error-list {
+            max-height: 300px;
+            overflow-y: auto;
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .success-box {
+            background: #d4edda;
+            padding: 15px;
+            border-radius: 8px;
+            color: #155724;
+        }
+
+        .info-box {
+            background: #d1ecf1;
+            padding: 15px;
+            border-radius: 8px;
+            color: #0c5460;
+            margin-top: 10px;
+        }
+
+        .column-list {
+            font-family: monospace;
+            font-size: 12px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <h1>Upload Receipt Report</h1>
+        <p>Upload the daily Excel file from the bank.</p>
+
+        <div class="info-box">
+            <strong>📋 Required Excel Columns:</strong>
+            <div class="column-list">
+                • <strong>Voucher ID</strong> (or voucher_id) - Required<br>
+                • <strong>Total Payment</strong> (or total_payment) - Required<br>
+                • Customer Name, Collection Date, Deposited Date<br>
+                • Vou Status, Mode of Payment, Trust Name<br>
+                • Mode of Recovery, Agency Allocated, Collected By<br>
+                • Bank Statement Ref No, Account Number
+            </div>
+            <small style="color: #666; margin-top: 10px; display: block;">
+                Column names are case-insensitive and spaces/underscores are flexible
+            </small>
+        </div>
+
+        <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+            <p>📁 Click to select file or drag and drop</p>
+            <input type="file" id="fileInput" style="display: none" accept=".xlsx, .xls">
+            <div id="fileName" style="margin-top: 10px; color: #666;"></div>
+        </div>
+
+        <button onclick="uploadFile()">Upload File</button>
+        <div id="status"></div>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        fileInput.addEventListener('change', (e) => {
+            const fileName = e.target.files[0]?.name;
+            document.getElementById('fileName').textContent = fileName ? `Selected: ${fileName}` : '';
+        });
+
+        async function uploadFile() {
+            const file = fileInput.files[0];
+            if (!file) return alert('Please select a file');
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            const token = localStorage.getItem('jwt_token');
+            document.getElementById('status').innerHTML = '<div style="color: #666">⏳ Uploading and processing...</div>';
+
+            try {
+                const response = await fetch('http://localhost:3000/api/upload/receipt-report', {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` },
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    let html = `
+            <div class="success-box">
+              ✅ Upload Successful!<br>
+              <strong>Total Rows:</strong> ${result.summary.total_rows}<br>
+              <strong>Inserted:</strong> ${result.summary.inserted}<br>
+              <strong>Updated:</strong> ${result.summary.updated}<br>
+              <strong>Failed:</strong> ${result.summary.failed}
+            </div>
+          `;
+
+                    if (result.sample_columns && result.sample_columns.length > 0) {
+                        html += `
+              <div class="info-box">
+                <strong>📊 Detected Columns in Excel:</strong><br>
+                <div class="column-list">${result.sample_columns.join(', ')}</div>
+              </div>
+            `;
+                    }
+
+                    if (result.errors && result.errors.length > 0) {
+                        html += `
+              <div class="error-list">
+                <strong>⚠️ First ${Math.min(10, result.errors.length)} Errors:</strong><br>
+            `;
+                        result.errors.forEach(err => {
+                            html += `<div style="margin: 5px 0; padding: 5px; background: white; border-radius: 4px;">
+                Row ${err.row}: ${err.error}
+                ${err.voucher_id ? ` (Voucher: ${err.voucher_id})` : ''}
+                ${err.data ? `<br><small>Columns found: ${err.data.join(', ')}</small>` : ''}
+              </div>`;
+                        });
+                        html += '</div>';
+                    }
+
+                    document.getElementById('status').innerHTML = html;
+                } else {
+                    document.getElementById('status').innerHTML = `<div style="color: red">❌ Error: ${result.error}</div>`;
+                }
+            } catch (error) {
+                document.getElementById('status').innerHTML = `<div style="color: red">❌ Network Error: ${error.message}</div>`;
+            }
+        }
+    </script>
+</body>
+
+</html>
